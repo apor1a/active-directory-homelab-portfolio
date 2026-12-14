@@ -101,7 +101,7 @@ change. Desired state lives in data files that a shared module validates;
 AD-writing scripts support `-WhatIf`, and most have a mock test that runs
 without a live domain.
 
-## How I use AI here — a learning assistant, not a crutch
+## IS THIS VIBE CODED?? - Kinda
 
 I use an AI coding assistant to help build this, and I've deliberately set
 the rules of that collaboration up so it accelerates the learning instead of
