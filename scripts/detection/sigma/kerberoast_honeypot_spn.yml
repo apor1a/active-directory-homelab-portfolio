@@ -1,0 +1,26 @@
+title: Service Ticket Requested For Honeypot SPN Account
+id: 310be3f0-cab4-4d7b-9750-a6707d096b5b
+status: experimental
+description: |
+    Any service ticket for the decoy account. The SPN is registered but no
+    service runs as it, so nothing legitimate asks for a ticket. Catches
+    Kerberoasting whatever the encryption type, including AES-only roasting
+    that the RC4 rule misses. The account name is lab-specific.
+references:
+    - https://attack.mitre.org/techniques/T1558/003/
+author: Bluegill & Bass lab
+date: 2026-12-14
+tags:
+    - attack.credential-access
+    - attack.t1558.003
+logsource:
+    product: windows
+    service: security
+detection:
+    selection:
+        EventID: 4769
+        ServiceName: 'svc-ediscovery'
+    condition: selection
+falsepositives:
+    - An administrator testing the decoy
+level: critical

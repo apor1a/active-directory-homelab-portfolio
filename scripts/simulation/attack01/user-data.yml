@@ -1,0 +1,26 @@
+#cloud-config
+# ATTACK01 first-boot config, used by 10-create-attack01.sh as a Proxmox
+# cicustom user snippet. __PUBKEY__ is replaced with the lab public key.
+# Needs RANGE egress (DNS to FW01, 80/443) on first boot.
+hostname: attack01
+users:
+  - name: labadmin
+    groups: [sudo]
+    shell: /bin/bash
+    sudo: ALL=(ALL) NOPASSWD:ALL
+    lock_passwd: true
+    ssh_authorized_keys:
+      - __PUBKEY__
+package_update: true
+packages:
+  - qemu-guest-agent
+  - hashcat
+  - pocl-opencl-icd
+  - pipx
+  - nmap
+  - ldap-utils
+runcmd:
+  - systemctl enable --now qemu-guest-agent
+  - sudo -u labadmin -H pipx install impacket==0.13.1
+  - sudo -u labadmin -H pipx list --short > /var/log/attack01-tools.txt
+  - hashcat --version >> /var/log/attack01-tools.txt

@@ -1,0 +1,27 @@
+title: Kerberos TGT Issued Without Pre-Authentication (Possible AS-REP Roasting)
+id: e51d76ef-e655-4a89-a775-891da26050f2
+status: experimental
+description: |
+    A DC issued a TGT for an account with pre-authentication disabled
+    (DONT_REQ_PREAUTH). The AS-REP is encrypted with the user's key, so anyone
+    who asks can crack it offline. Fires for both the attack and the account
+    simply being used, which is the point: the setting itself is the finding.
+references:
+    - https://attack.mitre.org/techniques/T1558/004/
+author: Bluegill & Bass lab
+date: 2026-12-14
+tags:
+    - attack.credential-access
+    - attack.t1558.004
+logsource:
+    product: windows
+    service: security
+detection:
+    selection:
+        EventID: 4768
+        PreAuthType: '0'
+        Status: '0x0'
+    condition: selection
+falsepositives:
+    - Legacy clients that cannot pre-authenticate (should be fixed, not tuned out)
+level: high

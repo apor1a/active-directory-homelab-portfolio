@@ -1,0 +1,34 @@
+title: RC4 Kerberos Service Ticket For A User Account (Possible Kerberoasting)
+id: 31b52826-fa1a-4863-95c6-ee72067f2f9b
+status: experimental
+description: |
+    A DC issued an RC4-HMAC (0x17) service ticket for a service that runs as a
+    user account. Kerberoasting tools request RC4 because it cracks fastest.
+    Since the 2026 KDC changes, accounts without msDS-SupportedEncryptionTypes
+    get AES only, so on a patched domain this fires only where an RC4
+    exception exists. It misses roasting of AES-only accounts; see the
+    honeypot rule for that.
+references:
+    - https://attack.mitre.org/techniques/T1558/003/
+    - https://learn.microsoft.com/windows-server/security/kerberos/detect-remediate-rc4-kerberos
+author: Bluegill & Bass lab
+date: 2026-12-14
+tags:
+    - attack.credential-access
+    - attack.t1558.003
+logsource:
+    product: windows
+    service: security
+detection:
+    selection:
+        EventID: 4769
+        TicketEncryptionType: '0x17'
+        Status: '0x0'
+    filter_machine:
+        ServiceName|endswith: '$'
+    filter_krbtgt:
+        ServiceName: 'krbtgt'
+    condition: selection and not 1 of filter_*
+falsepositives:
+    - A legacy service that genuinely needs RC4 (it should be on an exception list and be fixed)
+level: high

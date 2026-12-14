@@ -1,0 +1,47 @@
+<!--
+  Kerberos credential-access rules, built by hand from scripts/detection/sigma/
+  (the source of truth; keep IDs and logic in step). IDs 100200-100219.
+  Not deployed yet: 30-manager-config.sh will install this file next to
+  local_rules.xml. wazuh-logtest cannot exercise eventchannel events, so the
+  test is live: the private working repo.
+
+  Parents. 4769 lands on 60106, 60119 (first logon on a host) or 92651 (any
+  IPv4 source, level 0), so the 4769 rules list all three. Nothing built in
+  matches 4768 under 60103, so the 4768 rule is a plain child of 60103.
+-->
+<group name="local,windows,kerberos,">
+
+  <!-- sigma 31b52826-fa1a-4863-95c6-ee72067f2f9b -->
+  <rule id="100200" level="12">
+    <if_sid>60106,60119,92651</if_sid>
+    <field name="win.system.eventID">^4769$</field>
+    <field name="win.eventdata.ticketEncryptionType">^0x17$</field>
+    <field name="win.eventdata.status">^0x0$</field>
+    <field name="win.eventdata.serviceName" type="pcre2" negate="yes">(?i)(\$$|^krbtgt$)</field>
+    <description>Possible Kerberoasting: RC4 service ticket for user account $(win.eventdata.serviceName) requested by $(win.eventdata.targetUserName) from $(win.eventdata.ipAddress)</description>
+    <mitre><id>T1558.003</id></mitre>
+    <group>kerberoasting,</group>
+  </rule>
+
+  <!-- sigma 310be3f0-cab4-4d7b-9750-a6707d096b5b. Same name as the decoy account. -->
+  <rule id="100201" level="14">
+    <if_sid>60106,60119,92651</if_sid>
+    <field name="win.system.eventID">^4769$</field>
+    <field name="win.eventdata.serviceName" type="pcre2">(?i)^svc-ediscovery$</field>
+    <description>Honeypot SPN: service ticket for decoy $(win.eventdata.serviceName) requested by $(win.eventdata.targetUserName) from $(win.eventdata.ipAddress) (enc $(win.eventdata.ticketEncryptionType))</description>
+    <mitre><id>T1558.003</id></mitre>
+    <group>kerberoasting,honeypot,</group>
+  </rule>
+
+  <!-- sigma e51d76ef-e655-4a89-a775-891da26050f2 -->
+  <rule id="100202" level="12">
+    <if_sid>60103</if_sid>
+    <field name="win.system.eventID">^4768$</field>
+    <field name="win.eventdata.preAuthType">^0$</field>
+    <field name="win.eventdata.status">^0x0$</field>
+    <description>Possible AS-REP roasting: TGT without pre-authentication for $(win.eventdata.targetUserName) from $(win.eventdata.ipAddress)</description>
+    <mitre><id>T1558.004</id></mitre>
+    <group>asrep_roasting,</group>
+  </rule>
+
+</group>

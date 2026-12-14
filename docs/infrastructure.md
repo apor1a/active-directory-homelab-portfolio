@@ -36,7 +36,7 @@ separately.
 | JUMP01 | Tailscale subnet router: the only admin way in | Debian LXC | MGMT/SOC | `10.10.10.5` |
 | ATTACK01 | Attack box: Impacket, hashcat | Ubuntu 24.04 | RANGE | `10.10.50.10` |
 
-Domain `bluegillbass.lab`, NetBIOS `BLUEBASS`, at the 2016 functional level.
+Domain `ad.bluegillbass.lab`, NetBIOS `BLUEBASS`, at the 2016 functional level.
 It holds 56 synthetic users in five department OUs (Legal, Finance, HR, IT,
 Records).
 
@@ -86,16 +86,18 @@ came from.
 Each phase has an exit condition that had to be met before the next phase
 started. Scripts are numbered in the order they run.
 
-| Phase | Scripts | What they do | Proven by |
+A subset of the scripts is published here, under `scripts/`; the phases that
+are configuration rather than runnable scripts (the firewall, the Windows
+template build) are described but not shipped.
+
+| Phase | Published here | What it does | Proven by |
 |---|---|---|---|
-| 1. Network | `phase1-network/proxmox/` | NIC names pinned by MAC, VLAN-aware bridge, trunk uplink between nodes | Hosts on different VLANs route via FW01, cannot reach the household LAN |
-| | `phase1-network/opnsense/` | VLAN interfaces, rule tables, Suricata local rules (rules documented, applied in the GUI) | Isolation tests from a host in each zone |
-| 2. Templates | `post-install-common.ps1`, `build-unattend-iso.sh` | Server 2025 Core and Windows 11 templates: post-install fixups (virtio drivers, OpenSSH, guest agent), run on the guest; answer-file ISO per host | Linked clone boots to a reachable host |
-| 3. Directory | `phase3-directory/00-` to `40-` | Preflight, promote DC01, promote DC02, join MS01, OUs, groups, users from CSV | `99-verify-directory.ps1`: live AD against the data files; `repadmin /replsummary` |
-| 4. Telemetry | `phase4-telemetry/proxmox/`, `siem01/` | SIEM01 VM from a cloud image, Wazuh install, manager config, FW01 syslog decoders | Agents Active; FW01 decoder regression test |
-| | `phase4-telemetry/windows/` | Audit-policy GPO, Sysmon, Wazuh agent | `auditpol` on each host; events indexed in Wazuh |
-| 5. Simulation | `phase5-simulation/` | ATTACK01 from a cloud image; staged weaknesses with Weak/Hardened states; honeypot account | Read back from both DCs |
-| 6. Detection | `phase6-detection/` | Sigma rules and their Wazuh translations | Live test: real tickets, alert expected |
+| 1. Network | — (config) | NIC names pinned by MAC, VLAN-aware bridge, trunk between nodes; OPNsense VLAN interfaces and rule tables | Hosts on different VLANs route via FW01, cannot reach the household LAN; isolation tested from a host in each zone |
+| 2. Templates | — (config) | Server 2025 Core and Windows 11 templates: post-install fixups (virtio drivers, OpenSSH, guest agent); answer-file ISO per host | Linked clone boots to a reachable host |
+| 3. Directory | `scripts/directory/` | OUs, groups, computer placement, users from CSV | `99-verify-directory.ps1`: live AD against the data files; `repadmin /replsummary` |
+| 4. Telemetry | `scripts/telemetry/` | Audit-policy GPO and the Windows log-forwarding agent | `auditpol` on each host; events indexed in Wazuh |
+| 5. Simulation | `scripts/simulation/` | Attack box from a cloud image; staged weaknesses with Weak/Hardened states; honeypot account | Read back from both DCs |
+| 6. Detection | `scripts/detection/` | Sigma rules and their Wazuh translations | Live test: real tickets, alert expected |
 
 Conventions every script follows:
 

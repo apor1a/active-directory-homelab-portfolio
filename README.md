@@ -26,7 +26,7 @@ PowerShell by building a "real" enterprise environment from scratch. The manual 
 | Offense runs off a separate machine, over VPN, through a real firewall boundary | Real network telemetry instead of loopback traffic that teaches bad habits |
 
 The full architecture write-up is in
-[`docs/homelab-architecture.md`](docs/homelab-architecture.md).
+[`docs/infrastructure.md`](docs/infrastructure.md).
 
 ## Architecture
 
@@ -55,7 +55,8 @@ Two-node Proxmox cluster, five network zones behind an OPNsense firewall:
   hardware as the domain, plus a jump box for admin access.
 
 Every VLAN boundary is enforced in OPNsense, and the isolation is tested, not
-assumed — see `phase1-network/` for the actual test.
+assumed — see [`docs/infrastructure.md`](docs/infrastructure.md) for how each
+phase was proven.
 
 ## What this teaches, mapped to CTI work
 
@@ -70,30 +71,32 @@ assumed — see `phase1-network/` for the actual test.
 
 ## Status
 
-Currently mid-build — DC01 is a real, verified domain controller; DC02 and a
-member server exist as VM shells not yet promoted/joined. Telemetry, attack
-simulation, and detection engineering (Phases 4–6) haven't started. Full
-phase-by-phase progress, and the debugging stories that came out of getting
-here, are in [`PROGRESS.md`](PROGRESS.md).
+The domain is built and replicating, the servers forward logs to the SIEM, and
+two attack techniques are staged against it: Kerberoasting and AS-REP roasting,
+each with a detection and a hardened counterpart. The simulation and detection
+write-ups below land as those exercises are run.
 
 ## How the repo is organized
 
+This is a curated, redacted selection from the private working repo, not a
+mirror — three write-ups and the scripts behind them.
+
 ```
-docs/              Design doc and a narrative write-up of the build
-phase1-network/    Proxmox bridges, OPNsense VLANs, isolation tests
-phase2-templates/  VM template build (Server Core + Win11), linked clones
-phase3-directory/  Numbered, idempotent AD build scripts (00-, 10-, 20-...)
-phase4-telemetry/  Sysmon, audit GPOs, SIEM agent deployment (not started)
-phase5-simulation/ Atomic Red Team runners, staged weaknesses (not started)
-phase6-detection/  Sigma rules, converted SIEM detections (not started)
-runbooks/          Per-exercise notes: what ran, what fired, what it means
-secrets/           Credential template only — real secrets are never committed
+docs/
+  infrastructure.md   Topology, design rationale, build phases, rebuild state
+  simulations.md      The attacks staged against the lab and their telemetry
+  detections.md       The detections written for them, what fired, the gaps
+scripts/
+  directory/          Build the forest from data files: OUs, groups, users
+  telemetry/          Audit-policy GPO and the Windows log-forwarding agent
+  simulation/         Staged weaknesses (Kerberoastable, AS-REP) and attack box
+  detection/          Sigma rules and their Wazuh translations
 ```
 
-Scripts are numbered and **idempotent** by design — re-running any of them
-should never create a duplicate object. `phase3-directory/README.md` and
-`PROGRESS.md` both cover a couple of times that guarantee was actually broken
-and how it got fixed.
+Scripts are numbered in run order and **converge** — a second run makes no
+change. Desired state lives in data files that a shared module validates;
+AD-writing scripts support `-WhatIf`, and most have a mock test that runs
+without a live domain.
 
 ## How I use AI here — a learning assistant, not a crutch
 
@@ -107,12 +110,11 @@ replacing it:
   and says which one an administrator would actually reach for.
 - **It doesn't silently fix code I've reviewed and approved.** When the
   assistant flags a problem in an existing script, the rule is: say what was
-  wrong first, before touching it. Several of the real bugs in
-  [`PROGRESS.md`](PROGRESS.md) — the invalid `WinThreshold` enum value, the
-  idempotency guard that produced a false "already done" — sat in
-  scripts that had already been written and reviewed, and only surfaced once
-  they actually ran against a real domain controller. Review doesn't replace
-  hands-on execution, and I don't treat it like it does.
+  wrong first, before touching it. Several of the real bugs I hit — the invalid
+  `WinThreshold` enum value, the idempotency guard that produced a false
+  "already done" — sat in scripts that had already been written and reviewed,
+  and only surfaced once they actually ran against a real domain controller.
+  Review doesn't replace hands-on execution, and I don't treat it like it does.
 - **High-stakes changes start in review, not execution.** Anything touching
   the firewall's internet-facing rules, a domain controller promotion, or a
   bulk GPO edit gets planned and shown to me before anything runs — nothing
@@ -133,7 +135,7 @@ the intended outcome, not a gap in the process.
 ## Stack
 
 Proxmox VE · OPNsense · Windows Server 2025 (Core) · Windows 11 · PowerShell ·
-Wazuh · Sigma · Atomic Red Team
+Wazuh · Sigma · Impacket · hashcat
 
 ---
 
