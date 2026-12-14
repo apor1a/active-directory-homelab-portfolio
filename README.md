@@ -23,7 +23,7 @@ PowerShell by building a "real" enterprise environment from scratch. The manual 
 | Small domain (2 DCs, 1 member server, 3 endpoints), deep instrumentation | Enough for real Kerberos/replication/GPO/SMB behavior given my hardware constraints |
 | **Server Core only** — no GUI on any server | Forces me to do it the hard way and learn powershell. Every change becomes a script I can re-run, tweak, and refine over time as I get better. |
 | SIEM on separate hardware | This is both security best practice and a hardware constraint. If the domain is compromised, the telemetry shouldn't live on the same machine. Also RAM is expensive |
-| Offense runs off a separate machine, over VPN, through a real firewall boundary | Real network telemetry instead of loopback traffic that teaches bad habits |
+| Offense runs from its own isolated zone, through a real firewall boundary (and, as the design matures, over a VPN from an off-cluster machine) | Real network telemetry instead of loopback traffic that teaches bad habits |
 
 The full architecture write-up is in
 [`docs/infrastructure.md`](docs/infrastructure.md).
@@ -36,21 +36,24 @@ Two-node Proxmox cluster, five network zones behind an OPNsense firewall:
                          ┌─────────────────────────┐
          ISP / internet ─┤   OPNsense (FW01)        │
                          │   default-deny inbound,   │
-                         │   only VPN listener open  │
+                         │   nothing but the VPN     │
+                         │   listener ever opened    │
                          └────────────┬─────────────┘
                                       │
         ┌───────────────┬────────────┼────────────┬───────────────┐
         │                │            │            │               │
    MGMT/SOC (10)    RANGE (50)   CORP-SRV (60) CORP-CLI (65)  HOMELAB (70)
    jump box,        attack VM    DC01, DC02,   workstations   unrelated
-   SIEM, backup      (via VPN)   MS01                          homelab VMs
+   SIEM, backup                  MS01          (planned)      homelab VMs
 ```
 
-- **CORP-SRV / CORP-CLI** — the AD lab itself: two domain controllers, one
-  member server, Windows 11 workstations.
-- **RANGE** — offense traffic, reached over a WireGuard tunnel from a
-  separate physical machine, never from inside the cluster. Its firewall path
-  to CORP is disabled by default and toggled by hand only for an exercise.
+- **CORP-SRV** — the AD lab itself: two domain controllers and a member server.
+  CORP-CLI (domain-joined Windows 11 workstations) is zoned and planned, not
+  built yet.
+- **RANGE** — offense. The attack box lives here, isolated in its own zone;
+  its firewall path to CORP is disabled by default and toggled by hand only for
+  an exercise. The planned way in is a WireGuard tunnel from an off-cluster
+  machine, so the traffic crosses a real network boundary.
 - **MGMT/SOC** — the SIEM (Wazuh) and backup server, deliberately off the same
   hardware as the domain, plus a jump box for admin access.
 
