@@ -75,20 +75,25 @@ phase was proven.
 ## Status
 
 The domain is built and replicating, the servers forward logs to the SIEM, and
-two attack techniques are staged against it: Kerberoasting and AS-REP roasting,
-each with a detection and a hardened counterpart. The simulation and detection
-write-ups below land as those exercises are run.
+two attack techniques have been run against it end to end: Kerberoasting and
+AS-REP roasting, each detected, then hardened and re-attacked. The write-ups, in
+order:
+
+1. [Kerberoasting and AS-REP roasting](docs/kerberoasting-asrep-exercise.md): the attacks and the detections
+2. [Hardening the roastable accounts](docs/hardening.md): the fixes, made by hand in PowerShell
+3. [Re-attacking the hardened accounts](docs/reattack.md): what each fix actually changed
 
 ## How the repo is organized
 
 This is a curated, redacted selection from the private working repo, not a
-mirror — three write-ups and the scripts behind them.
+mirror — the write-ups and the scripts behind them.
 
 ```
 docs/
-  infrastructure.md   Topology, design rationale, build phases, rebuild state
-  simulations.md      The attacks staged against the lab and their telemetry
-  detections.md       The detections written for them, what fired, the gaps
+  infrastructure.md                Topology, design rationale, build phases, rebuild state
+  kerberoasting-asrep-exercise.md  The two attacks, their telemetry, the detections
+  hardening.md                     The fixes, and what the SIEM saw of them
+  reattack.md                      The same attacks against the fixed accounts
 scripts/
   directory/          Build the forest from data files: OUs, groups, users
   telemetry/          Audit-policy GPO and the Windows log-forwarding agent

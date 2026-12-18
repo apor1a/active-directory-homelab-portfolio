@@ -227,6 +227,10 @@ Two things I learned writing them:
 
 ## The countermeasures (designed; validation is the next session)
 
+> **Update:** I've now run this. The fixes are in [hardening.md](hardening.md), and the
+> re-attack results (including where this prediction was incomplete) are in
+> [reattack.md](reattack.md).
+
 Each weak account has a matching "hardened" state already written as a script, and
 the plan for the next session is to flip both and re-run the attacks to prove they
 break. What I expect:
