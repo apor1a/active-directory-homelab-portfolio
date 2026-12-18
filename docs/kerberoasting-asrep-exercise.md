@@ -65,6 +65,12 @@ member request the tickets internally, just to confirm the detection pipeline
 worked before any attacker traffic existed. Two of the three rules fired on that
 alone, which told me the plumbing was good. Then I opened the toggle for real.
 
+![Wazuh Threat Hunting showing two level-12+ alerts from the self-test](evidence/wazuh-selftest.png)
+
+*Self-test before any attacker traffic: a domain member (`MS01`, source `10.10.60.12`
+inside CORP-SRV) requesting the tickets fired the Kerberoast (100200) and honeypot
+(100201) rules. The lab domain is redacted in these captures.*
+
 ## Attack 1 — AS-REP roasting
 
 **The idea in plain terms.** Normally, before a domain controller will issue you a
@@ -273,6 +279,12 @@ built the decoy in the first place.
 | AS-REP roasting | T1558.004 | 4768 (pre-auth 0) | ✅ rule 100202 | ❌ (AES, no hashcat mode) | re-enable pre-auth |
 | Kerberoasting | T1558.003 | 4769 (RC4 `0x17`) | ✅ rule 100200 | ✅ `Summer2024!`, <1s | AES-only + random password |
 | Honeypot SPN | — | 4769 (any) | ✅ rule 100201 (lvl 14) | n/a (decoy) | the control itself |
+
+![Wazuh showing all level-12+ alerts from the exercise](evidence/wazuh-attack-alerts.png)
+
+*Every level-12+ alert the exercise produced. The attack run comes from the RANGE
+attack box `10.10.50.10`; the two earlier hits from `10.10.60.12` are the internal
+self-test. The source address is how you separate the real attack from the dry run.*
 
 The attack scripts, the staged-weakness scripts, and the Sigma/Wazuh detections
 are all in [`scripts/`](../scripts/). The firewall toggle is back off.
