@@ -1,8 +1,8 @@
 # AD Security Homelab
 
-A Windows Active Directory environment, built, instrumented, and (eventually)
+A Windows Active Directory environment, built, instrumented, and
 defended on a small self-hosted Proxmox
-cluster. Bluegill & Bass LLP is a fictional law firm with a real active directory architecture that mirrors the basic organizational units of a real law practice. Everything here is synthetic and built to teach me
+cluster. Bluegill & Bass LLP is a fictional law firm with a real Active Directory architecture that mirrors the basic organizational units of a real law practice. Everything here is synthetic and built to teach me
 about Active Directory environments without breaking something important.
 
 > **Note on this repo.** This is a sanitized portfolio copy of a private
@@ -16,13 +16,13 @@ about Active Directory environments without breaking something important.
 ## Why this exists
 
 I'm a CTI analyst with a Linux/network background but not a lot of Windows and AD experience. I'm learning Windows, AD, and
-PowerShell by building a "real" enterprise environment from scratch. The manual creation and all inevitable failures are part of the design principle of the project.
+PowerShell by building a "real" enterprise environment from scratch. Doing it by hand, failures included, is the point.
 
 | This lab does | Because |
 |---|---|
-| Small domain (2 DCs, 1 member server, 3 endpoints), deep instrumentation | Enough for real Kerberos/replication/GPO/SMB behavior given my hardware constraints |
-| **Server Core only** — no GUI on any server | Forces me to do it the hard way and learn powershell. Every change becomes a script I can re-run, tweak, and refine over time as I get better. |
-| SIEM on separate hardware | This is both security best practice and a hardware constraint. If the domain is compromised, the telemetry shouldn't live on the same machine. Also RAM is expensive |
+| Small domain (2 DCs and a member server; workstations planned), deep instrumentation | Enough for real Kerberos/replication/GPO/SMB behavior given my hardware constraints |
+| **Server Core only** — no GUI on any server | Forces me to do it the hard way and learn PowerShell. Every change becomes a script I can re-run, tweak, and refine over time as I get better. |
+| SIEM on separate hardware | This is both security best practice and a hardware constraint. If the domain is compromised, the telemetry shouldn't live on the same machine. Also RAM is expensive. |
 | Offense runs from its own isolated zone, through a real firewall boundary (and, as the design matures, over a VPN from an off-cluster machine) | Real network telemetry instead of loopback traffic that teaches bad habits |
 
 The full architecture write-up is in
@@ -34,14 +34,13 @@ Two-node Proxmox cluster, five network zones behind an OPNsense firewall:
 
 ```
                          ┌─────────────────────────┐
-         ISP / internet ─┤   OPNsense (FW01)        │
-                         │   default-deny inbound,   │
-                         │   nothing but the VPN     │
-                         │   listener ever opened    │
-                         └────────────┬─────────────┘
-                                      │
+         ISP / internet ─┤   OPNsense (FW01)       │
+                         │   default-deny inbound, │
+                         │   nothing opened        │
+                         └───────────┬─────────────┘
+                                     │
         ┌───────────────┬────────────┼────────────┬───────────────┐
-        │                │            │            │               │
+        │               │            │            │               │
    MGMT/SOC (10)    RANGE (50)   CORP-SRV (60) CORP-CLI (65)  HOMELAB (70)
    jump box,        attack VM    DC01, DC02,   workstations   unrelated
    SIEM, backup                  MS01          (planned)      homelab VMs
@@ -65,11 +64,11 @@ phase was proven.
 
 | Building this | Pays off reading intel about |
 |---|---|
-| Standing up AD/DNS/DHCP from PowerShell, not a wizard | Objects and services I've actually created and broken |
+| Standing up AD and DNS from PowerShell, not a wizard | Objects and services I've actually created and broken |
 | Kerberos, LDAP, SMB, NTLM under normal load | Whether a reported artifact is strange or completely ordinary |
-| Sysmon config, Windows event IDs, audit policy | What a victim org could plausibly have seen, and what a gap in their logging means |
+| Audit policy, Windows event IDs, Kerberos telemetry | What a victim org could plausibly have seen, and what a gap in their logging means |
 | Writing Sigma first, converting to a SIEM's native format | Turning finished intel into something a SOC can deploy tomorrow |
-| OU/GPO tiering, LAPS, gMSA, delegation | Recommending controls that survive contact with real constraints |
+| Hardening accounts by hand, then re-attacking them | Recommending controls that survive contact with real constraints |
 | Firewall zoning and egress control on OPNsense | Assessing whether my own containment advice in a report is realistic |
 
 ## Status
@@ -82,6 +81,16 @@ order:
 1. [Kerberoasting and AS-REP roasting](docs/kerberoasting-asrep-exercise.md): the attacks and the detections
 2. [Hardening the roastable accounts](docs/hardening.md): the fixes, made by hand in PowerShell
 3. [Re-attacking the hardened accounts](docs/reattack.md): what each fix actually changed
+
+| Technique | ATT&CK | Telemetry | Detection | Fix | Re-attack |
+|---|---|---|---|---|---|
+| Kerberoasting | [T1558.003](https://attack.mitre.org/techniques/T1558/003/) | DC event 4769 | RC4-ticket rule + honeypot SPN | AES only, then a random password | AES alone: still cracked, RC4 rule blind. Random password: not cracked. Honeypot fired every run |
+| AS-REP roasting | [T1558.004](https://attack.mitre.org/techniques/T1558/004/) | DC event 4768 | Pre-auth-disabled rule | Pre-auth on + random password | No hash, and no DC event at all |
+
+**Known gaps:** no workstations yet; Sysmon is scripted but not deployed; no
+WireGuard path into RANGE; the external WAN scan hasn't been run; allowed
+firewall traffic isn't shipped to the SIEM; LAPS, gMSA and admin tiering aren't
+built.
 
 ## How the repo is organized
 
@@ -142,7 +151,7 @@ the intended outcome, not a gap in the process.
 
 ## Stack
 
-Proxmox VE · OPNsense · Windows Server 2025 (Core) · Windows 11 · PowerShell ·
+Proxmox VE · OPNsense · Windows Server 2025 (Core) · PowerShell ·
 Wazuh · Sigma · Impacket · hashcat
 
 ---
