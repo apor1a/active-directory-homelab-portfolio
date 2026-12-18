@@ -10,7 +10,7 @@ I did every change by hand in PowerShell on the domain controller, even though t
 before trusting a script to make it, and I wanted to see whether my manual fix and the
 script agreed. (They did. That's at the end.)
 
-> Everything here is synthetic. The domain reads as `bluegillbass.lab`, the accounts belong
+> Everything here is synthetic. The domain reads as `ad.bluegillbass.lab`, the accounts belong
 > to a fictional law firm, and the lab runs in its own isolated network zones. See the
 > [README](../README.md).
 

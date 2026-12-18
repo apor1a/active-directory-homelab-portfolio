@@ -10,7 +10,7 @@ stop the attack at all**. The password still cracked, and my main detection went
 while it happened. Only the password change stopped the crack. And the fixed AS-REP account
 taught me something I didn't expect: once an attack fails, it can stop leaving evidence too.
 
-> Synthetic data only. The domain reads as `bluegillbass.lab`. See the [README](../README.md).
+> Synthetic data only. The domain reads as `ad.bluegillbass.lab`. See the [README](../README.md).
 
 ## How I ran it
 
@@ -21,7 +21,7 @@ Wazuh watching the DCs' security logs. Two things were different:
 - **The foothold.** Last time I Kerberoasted as `svc-scanrecords`, whose password I never
   actually cracked. This time I started as `jpike`, an ordinary Legal associate, as an explicit
   assumed breach. (Details in the hardening write-up.)
-- **I wrote my predictions down first**, step by step, before touching anything. It's easy to
+- **The predictions were written down first**, step by step, in the plan before anything ran. It's easy to
   look at a result afterwards and decide it was what you expected all along.
 
 Before each run I noted the line count of Wazuh's alert log. "No alert fired" then means
@@ -33,7 +33,7 @@ attack, one change at a time.
 ## R0: control run, nothing fixed yet
 
 ```bash
-GetUserSPNs.py "bluegillbass.lab/jpike:<password>" -dc-ip 10.10.60.10 -request -outputfile r0.hash
+GetUserSPNs.py "ad.bluegillbass.lab/jpike:<password>" -dc-ip 10.10.60.10 -request -outputfile r0.hash
 hashcat -m 13100 r0.hash wl.txt
 ```
 
@@ -66,14 +66,14 @@ After the first fix, `svc-docmgmt` only accepts AES. Same attack, but this time 
 hashcat mode 19700, which is the AES256 version of the same attack:
 
 ```bash
-GetUserSPNs.py "bluegillbass.lab/jpike:<password>" -dc-ip 10.10.60.10 -request -outputfile r1.hash
+GetUserSPNs.py "ad.bluegillbass.lab/jpike:<password>" -dc-ip 10.10.60.10 -request -outputfile r1.hash
 hashcat -m 19700 r1.hash wl.txt
 ```
 
 The ticket came back as `$krb5tgs$18$`, AES256, so the fix had done what it says. And:
 
 ```
-$krb5tgs$18$svc-docmgmt$BLUEGILLBASS.LAB$...:Summer2024!
+$krb5tgs$18$svc-docmgmt$AD.BLUEGILLBASS.LAB$...:Summer2024!
 Status...........: Exhausted
 Recovered........: 1/2 (50.00%) Digests
 ```
@@ -90,7 +90,7 @@ Now the alerts:
 
 ```
 rule 100201 (level 14): Honeypot SPN: service ticket for decoy svc-ediscovery
-requested by jpike@BLUEGILLBASS.LAB from ::ffff:10.10.50.10 (enc 0x12)
+requested by jpike@AD.BLUEGILLBASS.LAB from ::ffff:10.10.50.10 (enc 0x12)
 ```
 
 That's the only one. **Rule 100200 stayed silent while the attack succeeded.**
@@ -140,7 +140,7 @@ reasonably guess someone has noticed them. Defensive actions are visible to the 
 With pre-auth back on, I ran the exact same unauthenticated command as the first exercise:
 
 ```bash
-GetNPUsers.py bluegillbass.lab/ -dc-ip 10.10.60.10 -usersfile users.txt \
+GetNPUsers.py ad.bluegillbass.lab/ -dc-ip 10.10.60.10 -usersfile users.txt \
     -request -format hashcat -no-pass -outputfile r3.hash
 ```
 
@@ -155,7 +155,7 @@ No hash. Then, logged in as `jpike`, I asked the directory directly which accoun
 pre-auth off. That's an LDAP search, which any user can run:
 
 ```bash
-GetNPUsers.py "bluegillbass.lab/jpike:<password>" -dc-ip 10.10.60.10
+GetNPUsers.py "ad.bluegillbass.lab/jpike:<password>" -dc-ip 10.10.60.10
 No entries found!
 ```
 
@@ -203,7 +203,7 @@ rather than just argued for it.
   password no one can guess, ideally a managed (gMSA) password that nobody ever types.
   If I read a report that a victim "enforced AES on service accounts," I now know that tells
   me nothing about whether their service accounts were roastable.
-- **Hardening can blind a detection.** My RC4 rule was a good rule on the day I wrote it. One
+- **Hardening can blind a detection.** The RC4 rule was a good rule on the day it was written. One
   sensible fix made it irrelevant without anyone touching the rule. Detections depend on the
   environment, and changing the environment can silently change what a rule covers.
 - **Deception controls don't care about crypto.** The honeypot keys on *which account* was
@@ -213,7 +213,7 @@ rather than just argued for it.
 - **A failed attack can be invisible.** The fixed AS-REP account refused the attacker and
   logged nothing. When I read "no evidence of AS-REP roasting" in an incident report, I'll
   want to know whether the accounts were already fixed and what the firewall saw.
-- **Write the prediction down first.** I predicted R1 correctly, but writing it down beforehand
+- **Write the prediction down first.** The R1 prediction held, but having it written down beforehand
   is what made the R3 surprise (no log at all) stand out instead of getting explained away.
 
 ## Honest gaps
