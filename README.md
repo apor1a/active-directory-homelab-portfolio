@@ -7,7 +7,7 @@ about Active Directory environments without breaking something important.
 
 > **Note on this repo.** A sanitized copy of a private working repo. Real IPs,
 > the ISP and my real domain are marked `REDACTED FOR PRIVACY`; the AD domain
-> reads as `bluegillbass.lab` throughout.
+> reads as `ad.bluegillbass.lab` throughout.
 
 ## Why this exists
 
@@ -52,7 +52,7 @@ tested, not assumed; see [`docs/infrastructure.md`](docs/infrastructure.md).
 |---|---|
 | Standing up AD and DNS from PowerShell, not a wizard | Objects and services I've actually created and broken |
 | Audit policy, Windows event IDs, Kerberos telemetry | What a victim org could plausibly have seen, and what a gap in their logging means |
-| Writing Sigma first, converting to a SIEM's native format | Turning finished intel into something a SOC can deploy tomorrow |
+| Writing detections in Sigma (my assistant translates them to Wazuh) | Turning finished intel into something a SOC can deploy tomorrow |
 | Hardening accounts by hand, then re-attacking them | Recommending controls that survive contact with real constraints |
 | Firewall zoning and egress control on OPNsense | Assessing whether my own containment advice in a report is realistic |
 

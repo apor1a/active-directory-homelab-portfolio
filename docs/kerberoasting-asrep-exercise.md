@@ -200,10 +200,10 @@ page someone at 3am.
 
 ## Writing the detections
 
-I wrote all three rules in [Sigma](https://github.com/SigmaHQ/sigma) first and then
-translated them to Wazuh's format, because Sigma is the portable artifact — the
-thing I could hand to a SOC running a completely different SIEM. The Wazuh rule is
-just a build output.
+I wrote all three rules in [Sigma](https://github.com/SigmaHQ/sigma), because Sigma
+is the portable artifact — the thing I could hand to a SOC running a completely
+different SIEM. I can write Sigma; I can't write Wazuh's rule XML yet, so my AI
+assistant translated them. The Wazuh rule is just a build output.
 
 | Detection | DC event | Keys on |
 |---|---|---|
@@ -215,8 +215,8 @@ Two things I learned writing them:
 
 1. **Wazuh's built-in rules already "catch" 4769, silently.** A built-in rule
    (level 0, so it never alerts) matches every service-ticket event with an IPv4
-   source. My custom rules had to chain underneath it, or they'd never fire. I only
-   found this because my first version produced nothing and I had to trace why.
+   source. The Wazuh rules had to chain underneath it, or they'd never fire. We only
+   found this because the first version produced nothing and had to be traced.
 2. **The RC4 rule has a built-in blind spot, and it's the same blind spot as the
    attack.** Rule 100200 only fires on RC4 tickets. But as the AS-REP step proved,
    a modern domain hands out AES by default — so an attacker roasting an *AES*
