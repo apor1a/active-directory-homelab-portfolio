@@ -52,7 +52,7 @@ tested, not assumed; see [`docs/infrastructure.md`](docs/infrastructure.md).
 |---|---|
 | Standing up AD and DNS from PowerShell, not a wizard | Objects and services I've actually created and broken |
 | Audit policy, Windows event IDs, Kerberos telemetry | What a victim org could plausibly have seen, and what a gap in their logging means |
-| Writing detections in Sigma (my assistant translates them to Wazuh) | Turning finished intel into something a SOC can deploy tomorrow |
+| Designing detections and reviewing them in Sigma (my assistant drafts and translates to Wazuh) | Turning finished intel into something a SOC can deploy tomorrow |
 | Hardening accounts by hand, then re-attacking them | Recommending controls that survive contact with real constraints |
 | Firewall zoning and egress control on OPNsense | Assessing whether my own containment advice in a report is realistic |
 

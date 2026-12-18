@@ -200,10 +200,11 @@ page someone at 3am.
 
 ## Writing the detections
 
-I wrote all three rules in [Sigma](https://github.com/SigmaHQ/sigma), because Sigma
+The detections exist in [Sigma](https://github.com/SigmaHQ/sigma) first, because Sigma
 is the portable artifact — the thing I could hand to a SOC running a completely
-different SIEM. I can write Sigma; I can't write Wazuh's rule XML yet, so my AI
-assistant translated them. The Wazuh rule is just a build output.
+different SIEM. I designed the detection logic and reviewed and adjusted the Sigma;
+my AI assistant drafted it and translated it to Wazuh's rule XML, which I can't
+write yet. The Wazuh rule is just a build output.
 
 | Detection | DC event | Keys on |
 |---|---|---|
@@ -211,7 +212,7 @@ assistant translated them. The Wazuh rule is just a build output.
 | Honeypot | 4769 | *any* ticket request for `svc-ediscovery` |
 | AS-REP roast | 4768 | a TGT issued with pre-auth type `0` |
 
-Two things I learned writing them:
+Two things I learned building them:
 
 1. **Wazuh's built-in rules already "catch" 4769, silently.** A built-in rule
    (level 0, so it never alerts) matches every service-ticket event with an IPv4
