@@ -5,13 +5,9 @@ defended on a small self-hosted Proxmox
 cluster. Bluegill & Bass LLP is a fictional law firm with a real Active Directory architecture that mirrors the basic organizational units of a real law practice. Everything here is synthetic and built to teach me
 about Active Directory environments without breaking something important.
 
-> **Note on this repo.** This is a sanitized portfolio copy of a private
-> working repo. Anything that identifies my real home network (real IPs, the
-> ISP, and the domain my AD lab is delegated under) is marked
-> `REDACTED FOR PRIVACY` or swapped for a placeholder (the AD domain itself
-> reads as `bluegillbass.lab` throughout, since the scripts need a real,
-> consistent domain name to stay readable). Everything else, including the
-> automation scripts and the bugs found while writing them, is unedited.
+> **Note on this repo.** A sanitized copy of a private working repo. Real IPs,
+> the ISP and my real domain are marked `REDACTED FOR PRIVACY`; the AD domain
+> reads as `bluegillbass.lab` throughout.
 
 ## Why this exists
 
@@ -23,7 +19,7 @@ PowerShell by building a "real" enterprise environment from scratch. Doing it by
 | Small domain (2 DCs and a member server; workstations planned), deep instrumentation | Enough for real Kerberos/replication/GPO/SMB behavior given my hardware constraints |
 | **Server Core only** — no GUI on any server | Forces me to do it the hard way and learn PowerShell. Every change becomes a script I can re-run, tweak, and refine over time as I get better. |
 | SIEM on separate hardware | This is both security best practice and a hardware constraint. If the domain is compromised, the telemetry shouldn't live on the same machine. Also RAM is expensive. |
-| Offense runs from its own isolated zone, through a real firewall boundary (and, as the design matures, over a VPN from an off-cluster machine) | Real network telemetry instead of loopback traffic that teaches bad habits |
+| Offense runs from its own isolated zone, through a real firewall boundary | Real network telemetry instead of loopback traffic that teaches bad habits |
 
 The full architecture write-up is in
 [`docs/infrastructure.md`](docs/infrastructure.md).
@@ -46,26 +42,15 @@ Two-node Proxmox cluster, five network zones behind an OPNsense firewall:
    SIEM, backup                  MS01          (planned)      homelab VMs
 ```
 
-- **CORP-SRV** — the AD lab itself: two domain controllers and a member server.
-  CORP-CLI (domain-joined Windows 11 workstations) is zoned and planned, not
-  built yet.
-- **RANGE** — offense. The attack box lives here, isolated in its own zone;
-  its firewall path to CORP is disabled by default and toggled by hand only for
-  an exercise. The planned way in is a WireGuard tunnel from an off-cluster
-  machine, so the traffic crosses a real network boundary.
-- **MGMT/SOC** — the SIEM (Wazuh) and backup server, deliberately off the same
-  hardware as the domain, plus a jump box for admin access.
-
-Every VLAN boundary is enforced in OPNsense, and the isolation is tested, not
-assumed — see [`docs/infrastructure.md`](docs/infrastructure.md) for how each
-phase was proven.
+RANGE's firewall path to CORP is off by default and switched on by hand only for
+an exercise. Every VLAN boundary is enforced in OPNsense, and the isolation is
+tested, not assumed; see [`docs/infrastructure.md`](docs/infrastructure.md).
 
 ## What this teaches, mapped to CTI work
 
 | Building this | Pays off reading intel about |
 |---|---|
 | Standing up AD and DNS from PowerShell, not a wizard | Objects and services I've actually created and broken |
-| Kerberos, LDAP, SMB, NTLM under normal load | Whether a reported artifact is strange or completely ordinary |
 | Audit policy, Windows event IDs, Kerberos telemetry | What a victim org could plausibly have seen, and what a gap in their logging means |
 | Writing Sigma first, converting to a SIEM's native format | Turning finished intel into something a SOC can deploy tomorrow |
 | Hardening accounts by hand, then re-attacking them | Recommending controls that survive contact with real constraints |
@@ -73,10 +58,7 @@ phase was proven.
 
 ## Status
 
-The domain is built and replicating, the servers forward logs to the SIEM, and
-two attack techniques have been run against it end to end: Kerberoasting and
-AS-REP roasting, each detected, then hardened and re-attacked. The write-ups, in
-order:
+The domain is built, logging to the SIEM, and has been attacked, detected, hardened and re-attacked. The write-ups, in order:
 
 1. [Kerberoasting and AS-REP roasting](docs/kerberoasting-asrep-exercise.md): the attacks and the detections
 2. [Hardening the roastable accounts](docs/hardening.md): the fixes, made by hand in PowerShell
@@ -93,9 +75,6 @@ firewall traffic isn't shipped to the SIEM; LAPS, gMSA and admin tiering aren't
 built.
 
 ## How the repo is organized
-
-This is a curated, redacted selection from the private working repo, not a
-mirror — the write-ups and the scripts behind them.
 
 ```
 docs/
@@ -127,11 +106,9 @@ replacing it:
   and says which one an administrator would actually reach for.
 - **It doesn't silently fix code I've reviewed and approved.** When the
   assistant flags a problem in an existing script, the rule is: say what was
-  wrong first, before touching it. Several of the real bugs I hit — the invalid
-  `WinThreshold` enum value, the idempotency guard that produced a false
-  "already done" — sat in scripts that had already been written and reviewed,
-  and only surfaced once they actually ran against a real domain controller.
-  Review doesn't replace hands-on execution, and I don't treat it like it does.
+  wrong first, before touching it. Some real bugs, like the invalid
+  `WinThreshold` enum value, only surfaced once a reviewed script ran against a
+  real domain controller.
 - **High-stakes changes start in review, not execution.** Anything touching
   the firewall's internet-facing rules, a domain controller promotion, or a
   bulk GPO edit gets planned and shown to me before anything runs — nothing
@@ -141,13 +118,11 @@ replacing it:
   and there's no scenario where the assistant commits a credential on my
   behalf.
 
-The point of all of it: the assistant handles the mechanical scaffolding
-(idempotency checks, boilerplate, catching a typo'd cmdlet parameter) so I
-spend my time on the part that's actually the goal — reading `Get-WinEvent`
-output, understanding why Kerberos rejects a skewed clock, working out why a
-firewall rule that looks correct doesn't fire. I still hit that class of bug
-myself, on my own scripts, running against my own domain controller. That's
-the intended outcome, not a gap in the process.
+The point: the assistant handles the scaffolding (idempotency checks,
+boilerplate, a typo'd parameter) so I spend my time on the actual goal, like
+reading `Get-WinEvent` output or working out why a correct-looking firewall rule
+doesn't fire. I still hit those bugs myself, on my own domain controller. That's
+the intended outcome.
 
 ## Stack
 
