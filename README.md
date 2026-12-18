@@ -5,6 +5,11 @@ defended on a small self-hosted Proxmox
 cluster. Bluegill & Bass LLP is a fictional law firm with a real Active Directory architecture that mirrors the basic organizational units of a real law practice. Everything here is synthetic and built to teach me
 about Active Directory environments without breaking something important.
 
+**Start here:** the [Kerberoasting & AS-REP roasting exercise](docs/kerberoasting-asrep-exercise.md)
+is the clearest single read -- the attacks, their telemetry, and the detections --
+followed by [hardening](docs/hardening.md) and [re-attacking](docs/reattack.md) the
+same accounts. The build itself is in [`docs/infrastructure.md`](docs/infrastructure.md).
+
 > **Note on this repo.** A sanitized copy of a private working repo. Real IPs,
 > the ISP and my real domain are marked `REDACTED FOR PRIVACY`; the AD domain
 > reads as `ad.bluegillbass.lab` throughout.
