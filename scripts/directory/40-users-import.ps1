@@ -3,7 +3,7 @@ Converges data/staff.csv into AD: each user exists, sits in its department OU,
 has the CSV's attributes, has a password, is enabled, and is in SG-<Dept>.
 All users share one password: $env:DEFAULT_USER_PASSWORD, else prompted twice.
 Run on a DC after 20 and 30:  .\40-users-import.ps1 [-WhatIf] [-Server DC02]
-Check with: .\99-verify-directory.ps1. Rationale: the private working repo
+Check with: .\99-verify-directory.ps1 after running.
 #>
 #Requires -RunAsAdministrator
 #Requires -Modules ActiveDirectory

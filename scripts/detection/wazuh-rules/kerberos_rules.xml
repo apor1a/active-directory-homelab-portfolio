@@ -1,9 +1,10 @@
 <!--
   Kerberos credential-access rules, built by hand from scripts/detection/sigma/
   (the source of truth; keep IDs and logic in step). IDs 100200-100219.
-  Not deployed yet: 30-manager-config.sh will install this file next to
-  local_rules.xml. wazuh-logtest cannot exercise eventchannel events, so the
-  test is live: the private working repo.
+  Deployed on the SIEM by 30-manager-config.sh, which installs this file next to
+  local_rules.xml. wazuh-logtest cannot exercise eventchannel (Windows) events,
+  so these were validated against live attack events, not logtest -- see
+  docs/kerberoasting-asrep-exercise.md.
 
   Parents. 4769 lands on 60106, 60119 (first logon on a host) or 92651 (any
   IPv4 source, level 0), so the 4769 rules list all three. Nothing built in

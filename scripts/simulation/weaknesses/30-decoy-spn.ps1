@@ -3,7 +3,6 @@ Converges the honeypot SPN account in data/weaknesses.psd1 (detection decoy for
 Wazuh rule 100201): SPN, AES only, a random password set once and never shown.
 No state switch: the decoy stays in place through both weakness states.
 Run on a DC:  .\30-decoy-spn.ps1 [-WhatIf] [-Server DC02]
-Notes: docs/detections.md
 #>
 #Requires -RunAsAdministrator
 #Requires -Modules ActiveDirectory

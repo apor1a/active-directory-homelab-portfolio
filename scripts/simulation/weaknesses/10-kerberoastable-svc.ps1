@@ -3,7 +3,7 @@ Converges the Kerberoasting account in data/weaknesses.psd1 (T1558.003).
 Weak: SPN, RC4-only, the operator's weak password. Hardened: same SPN, AES only,
 a fresh random password. Needs $env:LAB_WEAK_SVC_PASSWORD in both states.
 Run on a DC:  .\10-kerberoastable-svc.ps1 -State Weak|Hardened [-WhatIf] [-Server DC02]
-Before Weak: confirm a PBS backup of 110-112. Notes: docs/detections.md
+Before Weak: confirm a DC backup exists. Detections: docs/kerberoasting-asrep-exercise.md
 #>
 #Requires -RunAsAdministrator
 #Requires -Modules ActiveDirectory

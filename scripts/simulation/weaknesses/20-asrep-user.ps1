@@ -3,7 +3,7 @@ Converges the AS-REP roasting account in data/weaknesses.psd1 (T1558.004).
 Weak: pre-authentication off, the operator's weak password. Hardened:
 pre-authentication on, a fresh random password. Needs $env:LAB_WEAK_ASREP_PASSWORD.
 Run on a DC:  .\20-asrep-user.ps1 -State Weak|Hardened [-WhatIf] [-Server DC02]
-Before Weak: confirm a PBS backup of 110-112. Notes: docs/detections.md
+Before Weak: confirm a DC backup exists. Detections: docs/kerberoasting-asrep-exercise.md
 #>
 #Requires -RunAsAdministrator
 #Requires -Modules ActiveDirectory
